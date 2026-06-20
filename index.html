@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Haus-STL-Splitter · Stockwerke & Dach</title>
+  <meta name="description" content="Lade ein Haus als STL hoch und teile es in druckbare Stockwerke und ein flach liegendes Dach auf." />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>🏠 Haus-STL-Splitter</h1>
+    <p class="subtitle">Stockwerke aufteilen · Dach flach drucken · zum Kleben vorbereiten</p>
+  </header>
+
+  <main class="layout">
+    <!-- ============ CONTROL PANEL ============ -->
+    <aside class="panel">
+      <section class="card">
+        <h2>1 · Modell laden</h2>
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept=".stl" hidden />
+          <span class="dz-icon">⬆</span>
+          <span class="dz-text">STL-Datei hierher ziehen<br />oder klicken zum Auswählen</span>
+        </label>
+        <div class="info" id="modelInfo" hidden>
+          <div><span>Datei</span><strong id="infoName">–</strong></div>
+          <div><span>Dreiecke</span><strong id="infoTris">–</strong></div>
+          <div><span>Größe (B×T×H)</span><strong id="infoSize">–</strong></div>
+        </div>
+      </section>
+
+      <section class="card" id="configCard" hidden>
+        <h2>2 · Ausrichtung</h2>
+        <label class="row">
+          <span>Hoch-Achse (Höhe)</span>
+          <select id="upAxis">
+            <option value="2">Z (Standard)</option>
+            <option value="1">Y</option>
+            <option value="0">X</option>
+          </select>
+        </label>
+        <p class="hint">Die Achse, entlang der die Stockwerke gestapelt sind.</p>
+      </section>
+
+      <section class="card" id="floorCard" hidden>
+        <h2>3 · Stockwerke</h2>
+        <label class="row">
+          <span>Anzahl Stockwerke</span>
+          <input type="number" id="numFloors" min="1" max="20" value="2" />
+        </label>
+        <label class="row">
+          <span>Dach beginnt bei Höhe</span>
+          <input type="range" id="roofStart" min="0" max="100" value="70" />
+        </label>
+        <div class="rangeval"><span id="roofStartVal">–</span></div>
+        <p class="hint">Alles oberhalb dieser Höhe wird als Dach behandelt und flach
+          in zwei Hälften gedruckt. Darunter wird in gleich hohe Stockwerke geteilt.</p>
+
+        <details class="adv">
+          <summary>Schnitt-Höhen manuell anpassen</summary>
+          <div id="cutList" class="cutlist"></div>
+        </details>
+      </section>
+
+      <section class="card" id="roofCard" hidden>
+        <h2>4 · Dach</h2>
+        <label class="check">
+          <input type="checkbox" id="splitRoof" checked />
+          <span>Dach in zwei Hälften teilen (am First)</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="flattenRoof" checked />
+          <span>Dachhälften flach zum Auflegen drehen</span>
+        </label>
+        <p class="hint">Die Dachflächen werden gespiegelt liegend exportiert, damit sie
+          ohne Stützen gedruckt und anschließend am First verklebt werden können.</p>
+      </section>
+
+      <section class="card" id="actionCard" hidden>
+        <button id="sliceBtn" class="primary">✂️ Aufteilen</button>
+        <div id="status" class="status"></div>
+      </section>
+
+      <section class="card" id="resultCard" hidden>
+        <h2>5 · Ergebnis · Teile</h2>
+        <div id="partList" class="partlist"></div>
+        <button id="downloadAll" class="primary">⬇ Alle als ZIP herunterladen</button>
+      </section>
+    </aside>
+
+    <!-- ============ VIEWER ============ -->
+    <section class="viewer">
+      <div id="canvasWrap"></div>
+      <div class="viewer-toolbar">
+        <label class="check inline">
+          <input type="checkbox" id="showOriginal" checked />
+          <span>Original</span>
+        </label>
+        <label class="check inline">
+          <input type="checkbox" id="showCuts" checked />
+          <span>Schnittebenen</span>
+        </label>
+        <label class="row inline">
+          <span>Explosion</span>
+          <input type="range" id="explode" min="0" max="100" value="0" />
+        </label>
+        <button id="resetView" class="ghost">Ansicht zurücksetzen</button>
+      </div>
+      <div id="emptyHint" class="empty-hint">
+        <p>Lade links eine <strong>.stl</strong>-Datei, um zu starten.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footnote">
+    Alles läuft lokal in deinem Browser – es werden keine Dateien hochgeladen.
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
